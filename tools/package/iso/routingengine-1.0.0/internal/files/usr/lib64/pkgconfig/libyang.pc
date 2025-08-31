@@ -1,0 +1,14 @@
+prefix=/usr
+exec_prefix=/usr
+includedir=${prefix}/include
+libdir=${exec_prefix}/lib64
+
+Name: libyang
+Description: libyang is YANG data modelling language parser and toolkit written (and providing API) in C.
+Version: 1.0.225
+Requires.private: libpcre
+Libs: -L${libdir} -lyang
+Libs.private: -lpcre
+Cflags: -I${includedir}
+
+LIBYANG_SOVERSION=1.10.17

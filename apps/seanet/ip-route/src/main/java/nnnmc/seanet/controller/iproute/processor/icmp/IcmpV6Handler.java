@@ -1,0 +1,116 @@
+package nnnmc.seanet.controller.iproute.processor.icmp;
+
+import nnnmc.seanet.controller.iproute.bean.PingState;
+import nnnmc.seanet.controller.iproute.bean.PingTask;
+import nnnmc.seanet.controller.iproute.processor.PktInPacketContext;
+import nnnmc.seanet.controller.iproute.service.PingService;
+import nnnmc.seanet.controller.iproute.util.IcmpUtil;
+import org.onlab.packet.Ethernet;
+import org.onlab.packet.ICMP6;
+import org.onlab.packet.IPv6;
+import org.onlab.packet.Ip6Address;
+import org.onlab.packet.IpAddress;
+import org.onosproject.net.DeviceId;
+import org.onosproject.net.flow.DefaultTrafficTreatment;
+import org.onosproject.net.flow.TrafficTreatment;
+import org.onosproject.net.intf.Interface;
+import org.onosproject.net.intf.InterfaceService;
+import org.onosproject.net.packet.DefaultOutboundPacket;
+import org.onosproject.net.packet.PacketService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.nio.ByteBuffer;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * @author puhaiyang
+ * @since 2023/11/18 15:04
+ * 处理icmp包-ipv6
+ */
+public class IcmpV6Handler implements IcmpHandler {
+    protected Logger log = LoggerFactory.getLogger(getClass());
+    private final InterfaceService interfaceService;
+    private final PacketService packetService;
+    private final PingService pingService;
+
+    public IcmpV6Handler(InterfaceService interfaceService, PacketService packetService, PingService pingService) {
+        this.interfaceService = interfaceService;
+        this.packetService = packetService;
+        this.pingService = pingService;
+    }
+
+    @Override
+    public void handlePacket(PktInPacketContext context) {
+        DeviceId deviceId = context.inPacket().receivedFrom().deviceId();
+        Ethernet eth = context.inPacket().parsed();
+        Interface ingressInterface = context.getIngressInterface();
+
+        IPv6 ipv6Packet = (IPv6) eth.getPayload();
+        if (ipv6Packet.getNextHeader() == IPv6.PROTOCOL_ICMP6) {
+            ICMP6 icmp6Packet = (ICMP6) ipv6Packet.getPayload();
+            log.debug("handlePacket,srcIp={},dstIp={},seqNum={},icmpType={}",
+                    Ip6Address.valueOf(ipv6Packet.getSourceAddress()),
+                    Ip6Address.valueOf(ipv6Packet.getDestinationAddress()),
+                    IcmpUtil.extractICMPSequenceNumber(icmp6Packet),
+                    icmp6Packet.getIcmpType()
+            );
+            if (icmp6Packet.getIcmpType() == ICMP6.ECHO_REPLY) {
+                handleIpv6Reply(deviceId, IpAddress.valueOf(IpAddress.Version.INET6, ipv6Packet.getDestinationAddress()), IpAddress.valueOf(IpAddress.Version.INET6, ipv6Packet.getSourceAddress()));
+            } else if (icmp6Packet.getIcmpType() == ICMP6.ECHO_REQUEST) {
+                handleIcmpV6EchoRequest(deviceId, ipv6Packet, eth, ingressInterface);
+            }
+        }
+    }
+
+    private void handleIcmpV6EchoRequest(DeviceId deviceId, IPv6 ipv6Packet, Ethernet
+            eth, Interface ingressInterface) {
+        IpAddress srcIpAddress = Ip6Address.valueOf(ipv6Packet.getSourceAddress());
+        IpAddress dstIpAddress = Ip6Address.valueOf(ipv6Packet.getDestinationAddress());
+
+        // todo 代码优化,职责单一
+        PingTask task = new PingTask(srcIpAddress, dstIpAddress);
+        pingService.updateTaskState(task, PingState.REQ_PKT_IN);
+
+        AtomicBoolean sentFlag = new AtomicBoolean(false);
+
+        // 先用ip找接口，再过滤deviceId的，一般来讲根据ip找出来的集合会比deviceId的少
+        interfaceService.getInterfacesByIp(dstIpAddress)
+                .stream()
+                .filter(intf -> intf.connectPoint().deviceId().equals(deviceId))
+                .forEach(intf -> {
+                    sendIcmpV6Response(eth, ingressInterface);
+                    sentFlag.set(true);
+                });
+        if (!sentFlag.get()) {
+            //如未回成功，输出日志
+            log.error("deviceId={} ping dstIp={} fail,inPoint={}", deviceId, dstIpAddress, ingressInterface.connectPoint().toString());
+        } else {
+            //icmp包回复成功，更新状态
+            pingService.updateTaskState(task, PingState.REPLY_OUT);
+        }
+    }
+
+
+    /**
+     * ipv6的icmp回包
+     *
+     * @param icmpRequest     icmpRequest
+     * @param egressInterface egressInterface
+     */
+    private void sendIcmpV6Response(Ethernet icmpRequest, Interface egressInterface) {
+        Ethernet icmpReplyEth = ICMP6.buildIcmp6Reply(icmpRequest);
+
+        TrafficTreatment.Builder builder = DefaultTrafficTreatment.builder();
+        builder.setOutput(egressInterface.connectPoint().port());
+
+        packetService.emit(new DefaultOutboundPacket(egressInterface.connectPoint().deviceId(), builder.build(),
+                ByteBuffer.wrap(icmpReplyEth.serialize())));
+    }
+
+    private void handleIpv6Reply(DeviceId deviceId, IpAddress dstAddr, IpAddress srcAddr) {
+        PingTask task = new PingTask(deviceId, dstAddr,
+                srcAddr);
+        pingService.updateTaskState(task, PingState.REPLY_PKT_IN);
+    }
+}

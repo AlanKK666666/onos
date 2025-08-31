@@ -1,0 +1,17 @@
+{
+  "business": {
+    "common": {
+      "seaepGlobalNa": "240e:e9:b804:4::11:5",
+      "seaepGlobalPort": 10090,
+      "seaepLevel1Na": "2400:dd01:1037:2022:1:108::2",
+      "seaepLevel1Port": 10061,
+      "seaepLevel2Na": "2400:dd01:1037:2022:2:103::2",
+      "seaepLevel2Port": 10062,
+      "seaepLevel3Na": "2400:dd01:1037:3:192:167:3:9",
+      "seaepLevel3Port": 10063
+    },
+    "multicast": {
+      "sourcePe": "pof:0000000000000003"
+    }
+  }
+}

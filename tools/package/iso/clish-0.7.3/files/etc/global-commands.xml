@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CLISH_MODULE xmlns="http://clish.sourceforge.net/XMLSchema" 
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+ xsi:schemaLocation="http://clish.sourceforge.net/XMLSchema
+                     http://clish.sourceforge.net/XMLSchema/clish.xsd">
+    <!--=======================================================-->
+    <COMMAND name="help"
+             help="show documents">
+        <ACTION builtin="clish_overview"/>
+    </COMMAND>
+    <!--=======================================================-->
+    <COMMAND name="history"
+             help="show history commands">
+        <ACTION builtin="clish_history">0</ACTION>
+    </COMMAND>
+  	<!--=======================================================-->
+    <COMMAND name="reboot"
+           help="reboot">
+        <ACTION>sudo /usr/sbin/reboot</ACTION>
+    </COMMAND>
+  	<!--=======================================================-->
+    <COMMAND name="shutdown"
+           help="shutdown">
+        <ACTION>sudo /usr/sbin/shutdown -h now</ACTION>
+    </COMMAND>
+  	<!--=======================================================-->
+    <COMMAND name="ifconfig"
+           help="show interfaces">
+        <ACTION>sudo /usr/sbin/ifconfig</ACTION>
+    </COMMAND>
+  	<!--=======================================================-->    
+    <COMMAND name="bash"
+           help="change to bash">
+        <ACTION>/bin/bash</ACTION>
+    </COMMAND>
+	<!--=======================================================-->
+    <COMMAND name="ipset"
+           help="set interface ipaddr">
+      <PARAM name="port"
+        help="network interface name"
+       ptype="PORT"  />
+      <PARAM name="ipaddr"
+        help="network interface ip address"
+       ptype="IP_ADDR_ipaddr" />
+      <PARAM name="netmask"
+        help="network interface netmask address"
+       ptype="IP_ADDR_netmask" />
+      <PARAM name="gateway"
+        help="network interface gateway address"
+       ptype="IP_ADDR_gateway" />
+        <ACTION>sudo /etc/clish/ipset.sh ${port} ${ipaddr} ${netmask} ${gateway}</ACTION>
+    </COMMAND>
+	<!--=======================================================-->
+    <COMMAND name="ipclear"
+           help="clear interface ipaddr">
+      <PARAM name="port"
+        help="network interface name"
+       ptype="PORT"  />
+        <ACTION>sudo /etc/clish/ipclear.sh ${port}</ACTION>
+    </COMMAND>   
+	<!--=======================================================-->
+    <COMMAND name="route"
+           help="show routing information">
+        <ACTION>sudo /usr/sbin/route -n</ACTION>
+    </COMMAND>         
+    <!--=======================================================-->
+    <COMMAND name="passwd"
+           help="change hiliadmin's password">
+      <PARAM name="oldpassword"
+        help="old password"
+        ptype="PASSWORD"/>
+      <PARAM name="newpassword"
+        help="new password"
+        ptype="PASSWORD" />
+      <PARAM name="Newpassword"
+        help="repeat new password"
+        ptype="PASSWORD"/>
+        <ACTION>sudo /etc/clish/changepassword.sh ${oldpassword} ${newpassword} ${Newpassword}</ACTION>
+    </COMMAND>
+    <!--=======================================================-->
+	<COMMAND name="ping"
+            help="send icmp echo requests to an ip address">
+       <PARAM name="dest"
+               help="Destination IP"
+              ptype="IP_ADDR_ipaddr" />
+       <ACTION>exec ping ${dest}</ACTION>
+   </COMMAND>
+</CLISH_MODULE>

@@ -1,0 +1,1 @@
+rpm -Uvh Packages/*.rpm --force --nodeps

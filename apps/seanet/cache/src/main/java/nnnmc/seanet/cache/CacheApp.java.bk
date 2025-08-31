@@ -1,0 +1,128 @@
+package nnnmc.seanet.cache;
+
+import org.apache.karaf.shell.api.action.lifecycle.Service;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Modified;
+import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.ReferenceCardinality;
+import org.osgi.service.component.ComponentContext;
+
+import org.onosproject.cfg.ComponentConfigService;
+import org.onosproject.cluster.ClusterService;
+import org.onosproject.cluster.NodeId;
+import org.onosproject.core.ApplicationId;
+import org.onosproject.core.CoreService;
+import org.onosproject.floodlightpof.protocol.instruction.OFInstructionCalculateField.OFCalcType;
+import org.onosproject.floodlightpof.protocol.instruction.OFInstructionCalculateField.OFSrcValueType;
+import org.onosproject.floodlightpof.protocol.instruction.OFInstructionDrop.OFDropReason;
+import org.onosproject.floodlightpof.protocol.table.OFTableType;
+import org.onosproject.floodlightpof.protocol.instruction.*;
+import org.onosproject.floodlightpof.protocol.*;
+import org.onosproject.net.intf.Interface;
+import org.onosproject.net.intf.InterfaceEvent;
+import org.onosproject.net.intf.InterfaceListener;
+import org.onosproject.net.intf.InterfaceService;
+import org.onosproject.mastership.MastershipEvent;
+import org.onosproject.mastership.MastershipListener;
+import org.onosproject.mastership.MastershipService;
+import org.onosproject.net.ConnectPoint;
+import org.onosproject.net.Device;
+import org.onosproject.net.DeviceId;
+import org.onosproject.net.device.DeviceEvent;
+import org.onosproject.net.device.DeviceListener;
+import org.onosproject.net.device.DeviceService;
+import org.onosproject.net.flow.DefaultTrafficSelector;
+import org.onosproject.net.flow.DefaultTrafficTreatment;
+import org.onosproject.net.flow.FlowRule;
+import org.onosproject.net.flow.FlowRuleEvent;
+import org.onosproject.net.flow.FlowRuleListener;
+import org.onosproject.net.flow.FlowRuleOperations;
+import org.onosproject.net.flow.FlowRuleService;
+import org.onosproject.net.flow.TrafficSelector;
+import org.onosproject.net.flow.TrafficTreatment;
+import org.onosproject.net.flow.criteria.ExtensionCriterion;
+import org.onosproject.net.flow.criteria.Criterion.Type;
+import org.onosproject.net.host.InterfaceIpAddress;
+
+import org.onlab.packet.Ethernet;
+import org.onlab.packet.IPv6;
+import org.onlab.packet.Ip4Address;
+import org.onlab.packet.Ip4Prefix;
+import org.onlab.packet.Ip6Address;
+import org.onlab.packet.Ip6Prefix;
+import org.onlab.packet.IpAddress;
+import org.onlab.packet.IpAddress.Version;
+import org.onlab.packet.IpPrefix;
+import org.onlab.packet.MacAddress;
+import org.onlab.util.Tools;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.Arrays;
+import java.util.Dictionary;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import org.onosproject.pof.FlowModTreatment;
+import org.onosproject.pof.OFMatchXSelector;
+import org.onosproject.pof.PofFlowRuleBuilder;
+import org.onosproject.pof.TableModTreatment;
+import org.onosproject.pof.FieldId;
+import org.onosproject.pof.InstructionBlockModTreatment;
+import org.onosproject.pof.OFMatch20Selector;
+import org.onosproject.pof.FlowRuleType;
+
+import nnnmc.seanet.controller.api.FlowRuleCache;
+
+
+@Component(immediate = true, 
+enabled = true,
+property = {
+        "num:Integer=1000",
+    })
+public class CacheApp {
+	private final Logger log = LoggerFactory.getLogger(getClass());
+    
+    @Reference(cardinality = ReferenceCardinality.MANDATORY)
+    protected ComponentConfigService componentConfigService;
+    
+    @Reference(cardinality = ReferenceCardinality.MANDATORY)
+	protected CoreService coreService;
+
+    private ApplicationId appId;
+
+    int num=1000;
+    private void readComponentConfiguration(ComponentContext context) {
+        Dictionary<?, ?> properties = context.getProperties();
+        num=Tools.getIntegerProperty(properties, "num", 1000);
+        
+        log.info("num = "+num);
+    }
+    
+    @Modified
+    public void modified(ComponentContext context) {
+    	readComponentConfiguration(context);
+    }    	
+    
+	@Activate
+	public void activate(ComponentContext context) {
+		appId = coreService.registerApplication("org.onosproject.hello");
+		
+		modified(context);
+		
+		log.info("activate");
+	}
+	
+	@Deactivate
+	public void deactivate(ComponentContext context) {	
+		componentConfigService.unregisterProperties(getClass(), false);
+	
+        
+		log.info("deactivate");
+	}
+
+}

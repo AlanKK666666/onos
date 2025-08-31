@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CLISH_MODULE xmlns="http://clish.sourceforge.net/XMLSchema" 
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+ xsi:schemaLocation="http://clish.sourceforge.net/XMLSchema
+                     http://clish.sourceforge.net/XMLSchema/clish.xsd">
+	<!--=======================================================-->
+	<PTYPE name="IP_ADDR_ipaddr"
+	    pattern="(((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))"
+		help="ipaddr e.g. 192.168.8.100"/>
+	<PTYPE name="IP_ADDR_netmask"
+		pattern="(((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))"
+		help="netmask e.g. 255.255.255.0"/>
+	<PTYPE name="IP_ADDR_gateway"
+		pattern="(((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))"
+		help="gateway e.g. 192.168.8.1"/>
+	<PTYPE name="PORT"
+		pattern="[^/.]+"
+		help="network interface name"/>	
+	<PTYPE name="PASSWORD"
+		pattern="[^\-]{8,32}$"
+		help="length is between 8 to 32."/>
+</CLISH_MODULE>

@@ -1,0 +1,55 @@
+package nnnmc.seanet.multicast.constant;
+
+import nnnmc.seanet.multicast.bean.SeaId;
+import org.onlab.packet.BasePacket;
+
+public  interface IDPv6Constant {
+    short SEAIDEID_LEN_20 = 20*8;
+    //IDPv6
+    short PTYPE_OFFSET = 0;
+    short PTYPE_LEN = 8;
+
+    short HEADER_OFFSET = PTYPE_LEN;
+    short HEADER_LEN = 8;
+
+    short DSEAID_TYPE_OFFSET = HEADER_OFFSET+HEADER_LEN;
+    short DSEAID_TYPE_LEN = 4;
+
+    short SSEAID_TYPE_OFFSET = DSEAID_TYPE_OFFSET+DSEAID_TYPE_LEN;
+    short SSEAID_TYPE_LEN = 4;
+
+    short DSEAID_LEN_OFFSET = SSEAID_TYPE_OFFSET+SSEAID_TYPE_LEN;
+    short DSEAID_LEN_LEN = 4;
+
+    short SSEAID_LEN_OFFSET = DSEAID_LEN_OFFSET+DSEAID_LEN_LEN;
+    short SSEAID_LEN_LEN = 4;
+
+    short PREFERENCE_OFFSET = SSEAID_LEN_OFFSET+SSEAID_LEN_LEN;
+    short PREFERENCE_LEN = 56;
+
+    short RESERVED_OFFSET = PREFERENCE_OFFSET+PREFERENCE_LEN;
+    short RESERVED_LEN = 4;
+
+    short FLAG_OFFSET = RESERVED_OFFSET+RESERVED_LEN;
+    short FLAG_LEN = 4;
+
+    short DSEAID_OFFSET = FLAG_OFFSET+FLAG_LEN;
+    short DSEAID_LEN = SEAIDEID_LEN_20;
+
+    short SSEAID_OFFSET = DSEAID_OFFSET+DSEAID_LEN;
+    short SSEAID_LEN = SEAIDEID_LEN_20;
+
+    short EXTADDR_OFFSET = SSEAID_OFFSET+SSEAID_LEN;
+    short EXTADDR_LEN = 16*8;
+    short EXTADDR_LEN_BYTES = 16;
+
+    short APPDEFINE_A_OFFSET = EXTADDR_OFFSET+EXTADDR_LEN;
+    short APPDEFINE_A_LEN = 16*8;
+
+    short APPDEFINE_B_OFFSET = APPDEFINE_A_OFFSET+APPDEFINE_A_LEN;
+    short APPDEFINE_B_LEN = 16*8;
+
+    short APPDEFINE_C_OFFSET = APPDEFINE_B_OFFSET+APPDEFINE_B_LEN;
+    short APPDEFINE_C_LEN = 16*8;
+
+}

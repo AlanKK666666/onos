@@ -1,0 +1,273 @@
+
+2021-10-15  v1.4  移除101.9设备
+控制器三节点集群：
+192.168.101.5
+192.168.101.19
+192.168.101.22
+
+
+//核心层 192.168.101.4
+interface-add -m A4:23:05:00:04:00 -v 4001 -i 192.168.242.33/28 -i 2400:dd01:1037:242:32::33/80 pof:0000000000000004/0 veth24233
+interface-add -m A4:23:05:00:04:01 -v 3003 -i 192.168.240.13/30 -i 2400:dd01:1037:240:12::13/80 pof:0000000000000004/1 veth24013
+interface-add -m A4:23:05:00:04:02 -v 3004 -i 192.168.240.17/30 -i 2400:dd01:1037:240:16::17/80 pof:0000000000000004/2 veth24017
+interface-add -m A4:23:05:00:04:03 -i 192.168.240.21/30 -i 2400:dd01:1037:240:20::21/80 pof:0000000000000004/3 veth24021
+interface-add -m A4:23:05:00:04:05 -i 192.168.254.2/24 -i 2400:dd01:1037:254::2/64 pof:0000000000000004/5 veth2542
+interface-add -m A4:23:05:00:04:06 -i 192.168.240.133/30 -i 2400:dd01:1037:240:132::133/80 pof:0000000000000004/6 veth240133
+interface-add -m A4:23:05:00:04:07 -v 4000 -i 192.168.240.173/30 -i 2400:dd01:1037:240:172::173/80 pof:0000000000000004/7 veth240173
+
+dr-add pof:0000000000000004/0 ospfv2 area 0
+dr-add pof:0000000000000004/0 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000004/1 ospfv2 area 0
+dr-add pof:0000000000000004/1 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000004/2 ospfv2 area 0
+dr-add pof:0000000000000004/2 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000004/3 ospfv2 area 0
+dr-add pof:0000000000000004/3 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000004/5 ospfv2 area 0
+dr-add pof:0000000000000004/5 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000004/6 ospfv2 area 0
+dr-add pof:0000000000000004/6 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000004/7 ospfv2 area 0
+dr-add pof:0000000000000004/7 ospfv3 area "0.0.0.0"
+
+
+
+
+//接入层 192.168.101.51
+interface-add -m A4:23:05:00:51:01 -v 3015 -i 192.168.240.62/30 -i 2400:dd01:1037:240:60::62/80 pof:0000000000000033/1 veth24062
+interface-add -m A4:23:05:00:51:02 -v 3333 -i 192.168.243.1/28 -i 2400:dd01:1037:243:0::1/80 pof:0000000000000033/2 veth2431
+interface-add -m A4:23:05:00:51:03 -v 3333 -i 192.168.243.17/28 -i 2400:dd01:1037:243:16::11/80 pof:0000000000000033/3 veth24317
+interface-add -m A4:23:05:00:51:04 -v 3333 -i 192.168.1.1/24 -i 2400:dd01:1037:FFFF::1/80 pof:0000000000000033/4 veth1
+interface-add -m A4:23:05:00:51:06 -i 192.168.240.209/30 -i 2400:dd01:1037:240:208::209/80 pof:0000000000000033/6 veth240209
+
+dr-add pof:0000000000000033/1 ospfv2 area 0
+dr-add pof:0000000000000033/1 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000033/2 ospfv2 area 0
+dr-add pof:0000000000000033/2 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000033/3 ospfv2 area 0
+dr-add pof:0000000000000033/3 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000033/4 ospfv2 area 0
+dr-add pof:0000000000000033/4 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000033/6 ospfv2 area 0
+dr-add pof:0000000000000033/6 ospfv3 area "0.0.0.0"
+
+
+//接入层 192.168.101.52
+interface-add -m A4:23:05:00:52:00 -v 3012 -i 192.168.240.50/30 -i 2400:dd01:1037:240:48::50/80 pof:0000000000000034/0 veth24050
+interface-add -m A4:23:05:00:52:02 -v 3333 -i 192.168.243.49/28 -i 2400:dd01:1037:243:48::31/80 pof:0000000000000034/2 veth24349
+interface-add -m A4:23:05:00:52:03 -i 192.168.243.65/28 -i 2400:dd01:1037:243:64::41/80 pof:0000000000000034/3 veth24365
+
+dr-add pof:0000000000000034/0 ospfv2 area 0
+dr-add pof:0000000000000034/0 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000034/2 ospfv2 area 0
+dr-add pof:0000000000000034/2 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000034/3 ospfv2 area 0
+dr-add pof:0000000000000034/3 ospfv3 area "0.0.0.0"
+
+
+
+//汇聚层 192.168.101.50
+interface-add -m A4:23:05:00:50:00 -v 3004 -i 192.168.240.18/30 -i 2400:dd01:1037:240:16::18/80 pof:0000000000000032/0 veth24018
+interface-add -m A4:23:05:00:50:01 -i 192.168.240.34/30 -i 2400:dd01:1037:240:32::34/80 pof:0000000000000032/1 veth24034
+interface-add -m A4:23:05:00:50:02 -v 3015 -i 192.168.240.61/30 -i 2400:dd01:1037:240:60::61/80 pof:0000000000000032/2 veth24061
+interface-add -m A4:23:05:00:50:04 -v 3017 -i 192.168.240.69/30 -i 2400:dd01:1037:240:68::69/80 pof:0000000000000032/4 veth24069
+interface-add -m A4:23:05:00:50:05 -v 3018 -i 192.168.240.73/30 -i 2400:dd01:1037:240:72::73/80 pof:0000000000000032/5 veth24073
+
+dr-add pof:0000000000000032/0 ospfv2 area 0
+dr-add pof:0000000000000032/0 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000032/1 ospfv2 area 0
+dr-add pof:0000000000000032/1 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000032/2 ospfv2 area 0
+dr-add pof:0000000000000032/2 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000032/4 ospfv2 area 0
+dr-add pof:0000000000000032/4 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000032/5 ospfv2 area 0
+dr-add pof:0000000000000032/5 ospfv3 area "0.0.0.0"
+
+
+//接入层 192.168.101.53
+interface-add -m A4:23:05:00:53:01 -v 3017 -i 192.168.240.70/30 -i 2400:dd01:1037:240:68::70/80 pof:0000000000000035/1 veth24070
+interface-add -m A4:23:05:00:53:02 -v 3333 -i 192.168.243.81/28 -i 2400:dd01:1037:243:80::51/80 pof:0000000000000035/2 veth24381
+interface-add -m A4:23:05:00:53:03 -i 192.168.242.9/30 -i 2400:dd01:1037:242:8::9/80 pof:0000000000000035/3 veth2429
+
+dr-add pof:0000000000000035/1 ospfv2 area 0
+dr-add pof:0000000000000035/1 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000035/2 ospfv2 area 0
+dr-add pof:0000000000000035/2 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000035/3 ospfv2 area 0
+dr-add pof:0000000000000035/3 ospfv3 area "0.0.0.0"
+
+
+
+//接入层 192.168.101.33
+interface-add -m A4:23:05:00:33:01 -v 3018 -i 192.168.240.74/30 -i 2400:dd01:1037:240:72::74/80 pof:0000000000000021/1 veth24074
+interface-add -m A4:23:05:00:33:02 -i 192.168.243.97/28 -i 2400:dd01:1037:243:96::61/80 pof:0000000000000021/2 veth24397
+interface-add -m A4:23:05:00:33:04 -i 192.168.242.13/30 -i 2400:dd01:1037:242:12::13/80 pof:0000000000000021/4 veth24213
+interface-add -m A4:23:05:00:33:06 -i 192.168.242.21/30 -i 2400:dd01:1037:242:20::21/80 pof:0000000000000021/6 veth24221
+
+dr-add pof:0000000000000021/1 ospfv2 area 0
+dr-add pof:0000000000000021/1 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000021/2 ospfv2 area 0
+dr-add pof:0000000000000021/2 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000021/4 ospfv2 area 0
+dr-add pof:0000000000000021/4 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000021/6 ospfv2 area 0
+dr-add pof:0000000000000021/6 ospfv3 area "0.0.0.0"
+
+
+//接入层 192.168.101.34
+interface-add -m A4:23:05:00:34:00 -i 192.168.240.170/30 -i 2400:dd01:1037:240:168::170/80 pof:0000000000000022/0 veth240170
+interface-add -m A4:23:05:00:34:01 -i 192.168.242.5/30 -i 2400:dd01:1037:242:4::5/80 pof:0000000000000022/1 veth2425
+interface-add -m A4:23:05:00:34:02 -v 3333 -i 192.168.243.209/28 -i 2400:dd01:1037:243:208::D1/80 pof:0000000000000022/2 veth243209
+
+dr-add pof:0000000000000022/0 ospfv2 area 0
+dr-add pof:0000000000000022/0 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000022/1 ospfv2 area 0
+dr-add pof:0000000000000022/1 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000022/2 ospfv2 area 0
+dr-add pof:0000000000000022/2 ospfv3 area "0.0.0.0"
+
+
+//汇聚层 192.168.101.2
+interface-add -m A4:23:05:00:02:00 -i 192.168.240.138/30 -i 2400:dd01:1037:240:136::138/80 pof:0000000000000002/0 veth240138
+interface-add -m A4:23:05:00:02:01 -v 4000 -i 192.168.240.174/30 -i 2400:dd01:1037:240:172::174/80 pof:0000000000000002/1 veth240174
+interface-add -m A4:23:05:00:02:03 -v 3035 -i 192.168.240.193/30 -i 2400:dd01:1037:240:192::193/80 pof:0000000000000002/3 veth240193
+interface-add -m A4:23:05:00:02:06 -i 192.168.240.253/30 -i 2400:dd01:1037:240:252::253/80 pof:0000000000000002/6 veth240253
+
+dr-add pof:0000000000000002/0 ospfv2 area 0
+dr-add pof:0000000000000002/0 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000002/1 ospfv2 area 0
+dr-add pof:0000000000000002/1 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000002/3 ospfv2 area 0
+dr-add pof:0000000000000002/3 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000002/6 ospfv2 area 0
+dr-add pof:0000000000000002/6 ospfv3 area "0.0.0.0"
+
+
+//接入层 192.168.101.3
+interface-add -m A4:23:05:00:03:01 -v 3035 -i 192.168.240.194/30 -i 2400:dd01:1037:240:192::194/80 pof:0000000000000003/1 veth240194
+interface-add -m A4:23:05:00:03:02 -v 3333 -i 192.168.241.65/27 -i 2400:dd01:1037:241:64::41/80 pof:0000000000000003/2 veth24165
+interface-add -m A4:23:05:00:03:05 -i 192.168.241.33/27 -i 2400:dd01:1037:241:32::33/80 pof:0000000000000003/5 veth24133
+
+dr-add pof:0000000000000003/1 ospfv2 area 0
+dr-add pof:0000000000000003/1 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000003/2 ospfv2 area 0
+dr-add pof:0000000000000003/2 ospfv3 area "0.0.0.0"
+
+dr-add pof:0000000000000003/5 ospfv2 area 0
+dr-add pof:0000000000000003/5 ospfv3 area "0.0.0.0"
+
+
+
+//核心交换机上出口路由
+dr-add pof:0000000000000004 static 0.0.0.0/0 192.168.254.1
+dr-add pof:0000000000000004 static ::/0 2400:dd01:1037:254::1
+
+
+dr-add pof:0000000000000021 static fc00:0:0:41::2/64 2400:dd01:1037:242:12::14
+
+
+
+dr-execute pof:0000000000000004
+dr-execute pof:0000000000000009
+dr-execute pof:0000000000000032
+dr-execute pof:0000000000000002
+dr-execute pof:0000000000000033
+dr-execute pof:0000000000000034
+dr-execute pof:0000000000000035
+dr-execute pof:0000000000000021
+dr-execute pof:0000000000000022
+dr-execute pof:0000000000000003
+
+
+ping6 2408:4002:101a:9d00:26c3:949e:7b1d:3ca1
+ping6 2400:dd01:1037:243:80::51
+ping6 2400:dd01:1037:242:12::13
+ping6 2400:dd01:1037:241:64::41
+ping6 2400:dd01:1037:243:208::D1
+
+
+修改选举超时时间：
+cfg set org.onosproject.store.cluster.impl.DistributedLeadershipStore electionTimeoutMillis 5000
+
+atomix-3.1-9 maven打包
+mvn package -Dmaven.javadoc.skip=true -Dmaven.test.skip=true -pl '!dist'
+
+
+设置kvm超时时间，全网超时时间保持一致，不能每个接口不通：
+dr-add pof:00000000000000cb/0 ospfv2 dead-interval 240
+dr-add pof:00000000000000cb/0 ospfv3 dead-interval 240
+
+
+设置开机自启动：
+vi /etc/rc.d/rc.local
+
+export JAVA_HOME=/usr/local/jdk/jdk-11.0.1
+export PATH=$JAVA_HOME/bin:$PATH
+export CLASSPATH=.:$JAVA_HOME/lib/dt.jar:$JAVA_HOME/lib/tools.jar
+
+/opt/onos/bin/onos-service restart
+
+chmod +x /etc/rc.d/rc.local
+
+
+
+查看frr状态
+service frr status
+
+
+vtysh
+show ip ospf neighbor 
+
+rm -rf /var/log/messages*
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

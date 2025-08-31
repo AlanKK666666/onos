@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.onosproject</groupId>
+        <artifactId>onos-apps-seanet</artifactId>
+        <version>2.3.0</version>
+    </parent>
+    <artifactId>onos-apps-seanet-resolving</artifactId>
+    <description>Resolving Application</description>
+
+    <properties>
+        <java.version>11</java.version>
+        <onos.app.name>org.onosproject.resolving</onos.app.name>
+        <onos.app.title>Resolving</onos.app.title>
+        <onos.app.category>Traffic Steering</onos.app.category>
+        <onos.app.url>https://onosproject.org</onos.app.url>
+        <onos.app.description>Resolving Application</onos.app.description>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.onosproject</groupId>
+            <artifactId>onos-apps-seanet-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.onosproject</groupId>
+            <artifactId>onlab-misc</artifactId>
+            <version>2.6.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.onosproject</groupId>
+                    <artifactId>onos-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!--p4-->
+        <dependency>
+            <groupId>org.onosproject</groupId>
+            <artifactId>onos-pipelines-basic</artifactId>
+            <version>2.7.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.onosproject</groupId>
+            <artifactId>onos-api</artifactId>
+            <version>2.7.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.karaf.shell</groupId>
+            <artifactId>org.apache.karaf.shell.core</artifactId>
+            <version>4.2.6</version>
+        </dependency>
+        <!--其中的版本需要和onos所在的karaf中依赖的版本保持一致-->
+<!--        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.24</version>
+        </dependency>-->
+    </dependencies>
+
+</project>

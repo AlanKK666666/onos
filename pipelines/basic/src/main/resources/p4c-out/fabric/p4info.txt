@@ -1,0 +1,982 @@
+pkg_info {
+  arch: "tna"
+}
+tables {
+  preamble {
+    id: 33561142
+    name: "SwitchIngress.filtering.vlan_classifier"
+    alias: "vlan_classifier"
+  }
+  match_fields {
+    id: 1
+    name: "ig_port"
+    bitwidth: 9
+    match_type: EXACT
+  }
+  match_fields {
+    id: 2
+    name: "vlan_id"
+    bitwidth: 12
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16817857
+  }
+  action_refs {
+    id: 16809082
+  }
+  const_default_action_id: 16817857
+  size: 64
+}
+tables {
+  preamble {
+    id: 33612180
+    name: "SwitchIngress.filtering.fwd_classifier"
+    alias: "fwd_classifier"
+  }
+  match_fields {
+    id: 1
+    name: "ig_port"
+    bitwidth: 9
+    match_type: TERNARY
+  }
+  match_fields {
+    id: 2
+    name: "dmac"
+    bitwidth: 48
+    match_type: EXACT
+  }
+  match_fields {
+    id: 3
+    name: "eth_type"
+    bitwidth: 16
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16817857
+  }
+  action_refs {
+    id: 16809082
+  }
+  action_refs {
+    id: 16809499
+  }
+  const_default_action_id: 16817857
+  size: 256
+}
+tables {
+  preamble {
+    id: 33574566
+    name: "SwitchIngress.forwarding.ipv4_fwd"
+    alias: "forwarding.ipv4_fwd"
+  }
+  match_fields {
+    id: 1
+    name: "ipv4.dst_addr"
+    bitwidth: 32
+    match_type: EXACT
+  }
+  match_fields {
+    id: 2
+    name: "ipv4.protocol"
+    bitwidth: 8
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16808023
+  }
+  action_refs {
+    id: 16818147
+  }
+  action_refs {
+    id: 16815224
+  }
+  const_default_action_id: 16808023
+  size: 256
+}
+tables {
+  preamble {
+    id: 33617371
+    name: "SwitchIngress.forwarding.ipv6_fwd"
+    alias: "forwarding.ipv6_fwd"
+  }
+  match_fields {
+    id: 1
+    name: "ipv6.dst_addr"
+    bitwidth: 128
+    match_type: TERNARY
+  }
+  match_fields {
+    id: 2
+    name: "ipv6.next_hdr"
+    bitwidth: 8
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16808023
+  }
+  action_refs {
+    id: 16818147
+  }
+  action_refs {
+    id: 16815224
+  }
+  const_default_action_id: 16808023
+  size: 1024
+}
+tables {
+  preamble {
+    id: 33589314
+    name: "SwitchIngress.next.udp"
+    alias: "udp"
+  }
+  match_fields {
+    id: 1
+    name: "udp.dst_port"
+    bitwidth: 16
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16806232
+  }
+  action_refs {
+    id: 16796764
+  }
+  const_default_action_id: 16796764
+  size: 16
+}
+tables {
+  preamble {
+    id: 33602888
+    name: "SwitchIngress.next.stealth"
+    alias: "stealth"
+  }
+  match_fields {
+    id: 1
+    name: "idp.ira_flag"
+    bitwidth: 8
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16783545
+  }
+  action_refs {
+    id: 16810093
+  }
+  const_default_action_id: 16810093
+  implementation_id: 285237096
+  size: 64
+}
+tables {
+  preamble {
+    id: 33581671
+    name: "SwitchIngress.next.dst_seaid"
+    alias: "dst_seaid"
+  }
+  match_fields {
+    id: 1
+    name: "idp.dst_eid"
+    bitwidth: 160
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16814157
+  }
+  action_refs {
+    id: 16796764
+  }
+  const_default_action_id: 16814157
+  size: 256
+}
+tables {
+  preamble {
+    id: 33566814
+    name: "SwitchIngress.next.dst_ip"
+    alias: "dst_ip"
+  }
+  match_fields {
+    id: 1
+    name: "idp.dst_eid"
+    bitwidth: 160
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16794805
+  }
+  const_default_action_id: 16794805
+  size: 256
+}
+tables {
+  preamble {
+    id: 33604125
+    name: "SwitchIngress.next.multi_path"
+    alias: "multi_path"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.idp_option_A"
+    bitwidth: 128
+    match_type: TERNARY
+  }
+  action_refs {
+    id: 16813265
+  }
+  action_refs {
+    id: 16831245
+  }
+  action_refs {
+    id: 16822782
+  }
+  action_refs {
+    id: 16837740
+  }
+  action_refs {
+    id: 16834982
+  }
+  action_refs {
+    id: 16800567
+  }
+  const_default_action_id: 16800567
+  size: 512
+}
+tables {
+  preamble {
+    id: 33619888
+    name: "SwitchIngress.next.multi_path_index"
+    alias: "multi_path_index"
+  }
+  match_fields {
+    id: 1
+    name: "ig_md.pk_metadata"
+    bitwidth: 16
+    match_type: TERNARY
+  }
+  action_refs {
+    id: 16791835
+  }
+  action_refs {
+    id: 16800567
+  }
+  const_default_action_id: 16800567
+  implementation_id: 285215708
+  size: 512
+}
+tables {
+  preamble {
+    id: 33594398
+    name: "SwitchIngress.next.mcast_host"
+    alias: "mcast_host"
+  }
+  match_fields {
+    id: 1
+    name: "ipv6.dst_addr"
+    bitwidth: 128
+    match_type: TERNARY
+  }
+  match_fields {
+    id: 2
+    name: "eid.next_hdrr"
+    bitwidth: 8
+    match_type: EXACT
+  }
+  match_fields {
+    id: 3
+    name: "seacast.type"
+    bitwidth: 4
+    match_type: EXACT
+  }
+  match_fields {
+    id: 4
+    name: "seacast.pflag"
+    bitwidth: 4
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16796764
+  }
+  action_refs {
+    id: 16796803
+  }
+  action_refs {
+    id: 16783558
+  }
+  action_refs {
+    id: 16800567
+    annotations: "@defaultonly"
+    scope: DEFAULT_ONLY
+  }
+  size: 32
+}
+tables {
+  preamble {
+    id: 33606128
+    name: "SwitchIngress.next.ig_mcast"
+    alias: "ig_mcast"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.eid.dst_eid"
+    bitwidth: 160
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16806232
+  }
+  action_refs {
+    id: 16820223
+  }
+  const_default_action_id: 16806232
+  size: 105000
+}
+tables {
+  preamble {
+    id: 33617955
+    name: "SwitchIngress.rounting.ipv4_host"
+    alias: "ipv4_host"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.ipv4.dst_addr"
+    bitwidth: 32
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16798431
+  }
+  action_refs {
+    id: 16791572
+  }
+  action_refs {
+    id: 16795319
+  }
+  action_refs {
+    id: 16809399
+  }
+  action_refs {
+    id: 16800567
+  }
+  const_default_action_id: 16800567
+  size: 1024
+}
+tables {
+  preamble {
+    id: 33589971
+    name: "SwitchIngress.rounting.ipv4_lpm"
+    alias: "ipv4_lpm"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.ipv4.dst_addr"
+    bitwidth: 32
+    match_type: LPM
+  }
+  action_refs {
+    id: 16798431
+  }
+  action_refs {
+    id: 16791572
+  }
+  action_refs {
+    id: 16795319
+  }
+  action_refs {
+    id: 16809399
+  }
+  action_refs {
+    id: 16800567
+  }
+  size: 1024
+}
+tables {
+  preamble {
+    id: 33578904
+    name: "SwitchIngress.rounting.ipv6_host"
+    alias: "ipv6_host"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.ipv6.dst_addr"
+    bitwidth: 128
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16793199
+  }
+  action_refs {
+    id: 16791572
+  }
+  action_refs {
+    id: 16795319
+  }
+  action_refs {
+    id: 16809399
+  }
+  action_refs {
+    id: 16800567
+  }
+  const_default_action_id: 16800567
+  size: 1024
+}
+tables {
+  preamble {
+    id: 33607046
+    name: "SwitchIngress.rounting.ipv6_lpm"
+    alias: "ipv6_lpm"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.ipv6.dst_addr"
+    bitwidth: 128
+    match_type: LPM
+  }
+  action_refs {
+    id: 16793199
+  }
+  action_refs {
+    id: 16791572
+  }
+  action_refs {
+    id: 16795319
+  }
+  action_refs {
+    id: 16809399
+  }
+  action_refs {
+    id: 16800567
+  }
+  size: 1024
+}
+tables {
+  preamble {
+    id: 33565160
+    name: "SwitchIngress.rounting.ofib"
+    alias: "ofib"
+  }
+  match_fields {
+    id: 1
+    name: "ig_md.ext_na"
+    bitwidth: 128
+    match_type: LPM
+  }
+  match_fields {
+    id: 2
+    name: "idp.service_type"
+    bitwidth: 6
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16780189
+  }
+  action_refs {
+    id: 16800567
+  }
+  const_default_action_id: 16800567
+  size: 4096
+}
+tables {
+  preamble {
+    id: 33589309
+    name: "SwitchIngress.int_ingress.int_report"
+    alias: "int_report"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.idp_int.bmp"
+    bitwidth: 16
+    match_type: TERNARY
+  }
+  action_refs {
+    id: 16789753
+  }
+  action_refs {
+    id: 16787795
+  }
+  const_default_action_id: 16787795
+  size: 16
+}
+tables {
+  preamble {
+    id: 33610632
+    name: "SwitchEgress.next.eg_mcast"
+    alias: "eg_mcast"
+  }
+  match_fields {
+    id: 1
+    name: "eg_intr_md.egress_rid"
+    bitwidth: 16
+    match_type: TERNARY
+  }
+  match_fields {
+    id: 2
+    name: "eg_md.egress_port"
+    bitwidth: 7
+    match_type: TERNARY
+  }
+  action_refs {
+    id: 16817769
+  }
+  action_refs {
+    id: 16781078
+  }
+  const_default_action_id: 16817769
+  size: 64
+}
+actions {
+  preamble {
+    id: 16800567
+    name: "NoAction"
+    alias: "NoAction"
+  }
+}
+actions {
+  preamble {
+    id: 16817857
+    name: "SwitchIngress.filtering.drop"
+    alias: "filtering.drop"
+  }
+}
+actions {
+  preamble {
+    id: 16809082
+    name: "SwitchIngress.filtering.permit"
+    alias: "filtering.permit"
+  }
+}
+actions {
+  preamble {
+    id: 16809499
+    name: "SwitchIngress.filtering.punt_to_cpu"
+    alias: "filtering.punt_to_cpu"
+  }
+  params {
+    id: 1
+    name: "table_id"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16815224
+    name: "SwitchIngress.forwarding.punt_to_cpu"
+    alias: "forwarding.punt_to_cpu"
+  }
+  params {
+    id: 1
+    name: "table_id"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16808023
+    name: "SwitchIngress.forwarding.skip_l4"
+    alias: "skip_l4"
+  }
+}
+actions {
+  preamble {
+    id: 16818147
+    name: "SwitchIngress.forwarding.permit"
+    alias: "forwarding.permit"
+  }
+}
+actions {
+  preamble {
+    id: 16796764
+    name: "SwitchIngress.next.punt_to_cpu"
+    alias: "next.punt_to_cpu"
+  }
+  params {
+    id: 1
+    name: "table_id"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16806232
+    name: "SwitchIngress.next.drop"
+    alias: "SwitchIngress.next.drop"
+  }
+}
+actions {
+  preamble {
+    id: 16783558
+    name: "SwitchIngress.next.to_fib"
+    alias: "next.to_fib"
+  }
+}
+actions {
+  preamble {
+    id: 16796803
+    name: "SwitchIngress.next.set_mcast_local"
+    alias: "set_mcast_local"
+  }
+}
+actions {
+  preamble {
+    id: 16783545
+    name: "SwitchIngress.next.hit_stealth"
+    alias: "hit_stealth"
+  }
+  params {
+    id: 1
+    name: "dst_ipv6"
+    bitwidth: 128
+  }
+  params {
+    id: 2
+    name: "src_ipv6"
+    bitwidth: 128
+  }
+}
+actions {
+  preamble {
+    id: 16810093
+    name: "SwitchIngress.next.no_ofib"
+    alias: "no_ofib"
+  }
+}
+actions {
+  preamble {
+    id: 16814157
+    name: "SwitchIngress.next.hit_dst_seaid"
+    alias: "hit_dst_seaid"
+  }
+}
+actions {
+  preamble {
+    id: 16794805
+    name: "SwitchIngress.next.hit_dst_ip"
+    alias: "hit_dst_ip"
+  }
+}
+actions {
+  preamble {
+    id: 16813265
+    name: "SwitchIngress.next.hit_multi_path"
+    alias: "hit_multi_path"
+  }
+  params {
+    id: 1
+    name: "pk_metadata"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16831245
+    name: "SwitchIngress.next.hit_multi_path1"
+    alias: "hit_multi_path1"
+  }
+  params {
+    id: 1
+    name: "pk_metadata"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16822782
+    name: "SwitchIngress.next.hit_multi_path2"
+    alias: "hit_multi_path2"
+  }
+  params {
+    id: 1
+    name: "pk_metadata"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16837740
+    name: "SwitchIngress.next.hit_multi_path3"
+    alias: "hit_multi_path3"
+  }
+  params {
+    id: 1
+    name: "pk_metadata"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16834982
+    name: "SwitchIngress.next.hit_multi_path4"
+    alias: "hit_multi_path4"
+  }
+  params {
+    id: 1
+    name: "pk_metadata"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16791835
+    name: "SwitchIngress.next.hit_multi_path_index"
+    alias: "hit_multi_path_index"
+  }
+  params {
+    id: 1
+    name: "path"
+    bitwidth: 8
+  }
+}
+actions {
+  preamble {
+    id: 16820223
+    name: "SwitchIngress.next.seacast_hit"
+    alias: "seacast_hit"
+  }
+  params {
+    id: 1
+    name: "mgid"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16791572
+    name: "SwitchIngress.rounting.drop"
+    alias: "rounting.drop"
+  }
+}
+actions {
+  preamble {
+    id: 16798431
+    name: "SwitchIngress.rounting.ipv4_fwd"
+    alias: "rounting.ipv4_fwd"
+  }
+  params {
+    id: 1
+    name: "port"
+    bitwidth: 9
+  }
+  params {
+    id: 2
+    name: "new_mac_da"
+    bitwidth: 48
+  }
+  params {
+    id: 3
+    name: "new_mac_sa"
+    bitwidth: 48
+  }
+}
+actions {
+  preamble {
+    id: 16793199
+    name: "SwitchIngress.rounting.ipv6_fwd"
+    alias: "rounting.ipv6_fwd"
+  }
+  params {
+    id: 1
+    name: "port"
+    bitwidth: 9
+  }
+  params {
+    id: 2
+    name: "new_mac_da"
+    bitwidth: 48
+  }
+  params {
+    id: 3
+    name: "new_mac_sa"
+    bitwidth: 48
+  }
+}
+actions {
+  preamble {
+    id: 16795319
+    name: "SwitchIngress.rounting.push_vlan"
+    alias: "push_vlan"
+  }
+  params {
+    id: 1
+    name: "vid"
+    bitwidth: 12
+  }
+  params {
+    id: 2
+    name: "port"
+    bitwidth: 9
+  }
+  params {
+    id: 3
+    name: "new_mac_da"
+    bitwidth: 48
+  }
+  params {
+    id: 4
+    name: "new_mac_sa"
+    bitwidth: 48
+  }
+}
+actions {
+  preamble {
+    id: 16809399
+    name: "SwitchIngress.rounting.punt_to_cpu"
+    alias: "rounting.punt_to_cpu"
+  }
+  params {
+    id: 1
+    name: "table_id"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16780189
+    name: "SwitchIngress.rounting.ofib_fwd"
+    alias: "ofib_fwd"
+  }
+  params {
+    id: 1
+    name: "ipv6_addr"
+    bitwidth: 128
+  }
+}
+actions {
+  preamble {
+    id: 16787795
+    name: "SwitchIngress.int_ingress.to_fib"
+    alias: "int_ingress.to_fib"
+  }
+}
+actions {
+  preamble {
+    id: 16789753
+    name: "SwitchIngress.int_ingress.switch_id_report"
+    alias: "switch_id_report"
+  }
+  params {
+    id: 1
+    name: "switch_id"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 16781078
+    name: "SwitchEgress.next.eg_mcast_hit"
+    alias: "eg_mcast_hit"
+  }
+  params {
+    id: 1
+    name: "dst_ipv6"
+    bitwidth: 128
+  }
+  params {
+    id: 2
+    name: "src_ipv6"
+    bitwidth: 128
+  }
+}
+actions {
+  preamble {
+    id: 16817769
+    name: "SwitchEgress.next.drop"
+    alias: "SwitchEgress.next.drop"
+  }
+}
+action_profiles {
+  preamble {
+    id: 285237096
+    name: "SwitchIngress.next.hashed_profile"
+    alias: "hashed_profile"
+  }
+  table_ids: 33602888
+  with_selector: true
+  size: 1024
+  max_group_size: 64
+}
+action_profiles {
+  preamble {
+    id: 285215708
+    name: "SwitchIngress.next.multi_path_hashed_profile"
+    alias: "multi_path_hashed_profile"
+  }
+  table_ids: 33619888
+  with_selector: true
+  size: 1024
+  max_group_size: 64
+}
+controller_packet_metadata {
+  preamble {
+    id: 67146229
+    name: "packet_in"
+    alias: "packet_in"
+    annotations: "@controller_header(\"packet_in\")"
+  }
+  metadata {
+    id: 1
+    name: "_pad0"
+    bitwidth: 7
+  }
+  metadata {
+    id: 2
+    name: "ingress_port"
+    bitwidth: 9
+  }
+  metadata {
+    id: 3
+    name: "table_id"
+    bitwidth: 16
+  }
+}
+controller_packet_metadata {
+  preamble {
+    id: 67121543
+    name: "packet_out"
+    alias: "packet_out"
+    annotations: "@controller_header(\"packet_out\")"
+  }
+  metadata {
+    id: 1
+    name: "pad0"
+    bitwidth: 7
+  }
+  metadata {
+    id: 2
+    name: "egress_port"
+    bitwidth: 9
+  }
+  metadata {
+    id: 3
+    name: "pad1"
+    bitwidth: 3
+  }
+  metadata {
+    id: 4
+    name: "queue_id"
+    bitwidth: 5
+  }
+  metadata {
+    id: 5
+    name: "pad2"
+    bitwidth: 7
+  }
+  metadata {
+    id: 6
+    name: "packet_out_mode"
+    bitwidth: 1
+  }
+  metadata {
+    id: 7
+    name: "pad3"
+    bitwidth: 16
+  }
+  metadata {
+    id: 8
+    name: "pad4"
+    bitwidth: 48
+  }
+  metadata {
+    id: 9
+    name: "ether_type"
+    bitwidth: 16
+  }
+}
+type_info {
+}

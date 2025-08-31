@@ -1,0 +1,53 @@
+diff '--exclude=*.Po' '--exclude=*.Plo' -urNa ovs-2.13.0/datapath/linux/compat/include/linux/openvswitch.h ovs-2.13.0_new/datapath/linux/compat/include/linux/openvswitch.h
+--- ovs-2.13.0/datapath/linux/compat/include/linux/openvswitch.h	2020-02-14 12:39:48.000000000 -0500
++++ ovs-2.13.0_new/datapath/linux/compat/include/linux/openvswitch.h	2020-05-28 08:33:17.850056255 -0400
+@@ -312,6 +312,7 @@
+ enum {
+ 	OVS_TUNNEL_ATTR_UNSPEC,
+ 	OVS_TUNNEL_ATTR_DST_PORT, /* 16-bit UDP port, used by L4 tunnels. */
++	OVS_TUNNEL_ATTR_LOCAL_IP,
+ 	OVS_TUNNEL_ATTR_EXTENSION,
+ 	__OVS_TUNNEL_ATTR_MAX
+ };
+diff '--exclude=*.Po' '--exclude=*.Plo' -urNa ovs-2.13.0/datapath/vport-vxlan.c ovs-2.13.0_new/datapath/vport-vxlan.c
+--- ovs-2.13.0/datapath/vport-vxlan.c	2020-02-14 12:39:48.000000000 -0500
++++ ovs-2.13.0_new/datapath/vport-vxlan.c	2020-05-28 08:33:17.865056949 -0400
+@@ -118,6 +118,7 @@
+ 	struct nlattr *options = parms->options;
+ 	struct net_device *dev;
+ 	struct vport *vport;
++	struct nlattr *local_ip_a;
+ 	struct nlattr *a;
+ 	int err;
+ 	struct vxlan_config conf = {
+@@ -132,9 +133,14 @@
+ 		goto error;
+ 	}
+ 
++	local_ip_a = nla_find_nested(options, OVS_TUNNEL_ATTR_LOCAL_IP);
++
+ 	a = nla_find_nested(options, OVS_TUNNEL_ATTR_DST_PORT);
+ 	if (a && nla_len(a) == sizeof(u16)) {
+ 		conf.dst_port = htons(nla_get_u16(a));
++		if(local_ip_a){
++                        conf.dst_port = htons(nla_get_u16(a)-1);
++                }
+ 	} else {
+ 		/* Require destination port from userspace. */
+ 		err = -EINVAL;
+diff '--exclude=*.Po' '--exclude=*.Plo' -urNa ovs-2.13.0/lib/dpif-netlink.c ovs-2.13.0_new/lib/dpif-netlink.c
+--- ovs-2.13.0/lib/dpif-netlink.c	2020-02-14 12:39:48.000000000 -0500
++++ ovs-2.13.0_new/lib/dpif-netlink.c	2020-05-28 08:33:17.911059077 -0400
+@@ -902,6 +902,12 @@
+             nl_msg_put_u16(&options, OVS_TUNNEL_ATTR_DST_PORT,
+                            ntohs(tnl_cfg->dst_port));
+         }
++
++
++        if (!is_all_zeros(&tnl_cfg->ipv6_src, sizeof(struct in6_addr))){
++            nl_msg_put_in6_addr(&options, OVS_TUNNEL_ATTR_LOCAL_IP,&tnl_cfg->ipv6_src);
++        }
++
+         if (tnl_cfg->exts) {
+             size_t ext_ofs;
+             int i;

@@ -1,0 +1,15 @@
+[Unit]
+Description=RoutingEngineServer
+After=network-online.target
+After=local-fs.target
+
+[Service]
+Type=forking
+ExecStart=/etc/init.d/RoutingEngineServer start
+ExecStop=/etc/init.d/RoutingEngineServer stop
+Restart=always
+StandardOutput=​null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

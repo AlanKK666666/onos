@@ -1,0 +1,96 @@
+#!/bin/bash
+
+# -----------------------------------------------------------------------------
+# Starts ONOS Apache Karaf container
+# -----------------------------------------------------------------------------
+
+# uncomment the following line for performance testing
+# export JAVA_OPTS="${JAVA_OPTS:--Xms16G -Xmx16G -XX:+UseConcMarkSweepGC -XX:+CMSIncrementalMode -XX:+PrintGCDetails -XX:+PrintGCTimeStamps}"
+
+# uncomment the following line for Netty TLS encryption
+# Do modify the keystore location/password and truststore location/password accordingly
+#export JAVA_OPTS="${JAVA_OPTS:--Dio.atomix.enableNettyTLS=true -Djavax.net.ssl.keyStore=/home/ubuntu/onos.jks -Djavax.net.ssl.keyStorePassword=222222 -Djavax.net.ssl.trustStore=/home/ubuntu/onos.jks -Djavax.net.ssl.trustStorePassword=222222}"
+
+export ONOS_MEMBERSHIP_PROTOCOL=HEARTBEAT
+export JAVA_DEBUG_OPTS='-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=0.0.0.0:6005'
+
+# If ONOS_HOME is set, respect its value.
+# If ONOS_HOME is not set (e.g. in the init or service environment),
+# set it based on this script's path.
+ONOS_HOME=${ONOS_HOME:-$(cd $(dirname $0)/.. >/dev/null 2>&1 && pwd)}
+
+JAVA_OPTS="${JAVA_OPTS:--XX:+UseG1GC -XX:MaxGCPauseMillis=200 -Dkaraf.log.console=INFO -Dds.lock.timeout.milliseconds=10000}"
+if [ ! -z "$ONOS_YOURKIT" ]; then
+  JAVA_OPTS+=" -agentpath:$ONOS_HOME/libyjpagent.so=listen=all"
+fi
+export JAVA_OPTS=${JAVA_OPTS}
+
+set -e  # exit on error
+set -u  # exit on undefined variable
+
+FIRST_ARG=start
+KARAF_ARGS=server
+SYS_APPS=drivers
+ONOS_APPS=${ONOS_APPS:-gui2}  # Activate GUI2 unless specific apps were named
+
+cd $ONOS_HOME
+
+# Parse out arguments destinted for karaf invocation v. arguments that
+# will be processed in line
+while [ $# -gt 0 ]; do
+  case $1 in
+    apps-clean)
+      # Deactivate all applications
+      find ${ONOS_HOME}/apps -name "active" -exec rm \{\} \;
+      ;;
+    *)
+      FIRST_ARG="$1"
+      KARAF_ARGS+=" $1"
+      ;;
+  esac
+  shift
+done
+
+# Activate the system required applications (SYS_APPS) as well as any
+# specified applications in the var ONOS_APPS
+for app in ${SYS_APPS//,/ } ${ONOS_APPS//,/ }; do
+    if  [ -d "${ONOS_HOME}/apps/org.onosproject.$app/" ]; then
+        touch ${ONOS_HOME}/apps/org.onosproject.$app/active
+    elif [ -d "${ONOS_HOME}/apps/$app" ]; then
+        touch ${ONOS_HOME}/apps/$app/active
+    else
+        echo "[WARN] Don't know how to activate $app"
+    fi
+done
+
+KARAF_ARGS+=" server"
+# Check if the first argument is 'start' or 'debug'
+if [ "$FIRST_ARG" = "start" ] || [ "$FIRST_ARG" = "debug" ]; then
+  # check if process running
+  pid=$(ps -ef | grep karaf.main.Main | grep -v grep | cut -c10-15 | tr -d ' ')
+  if [ -n "$pid" ];then
+      echo "Process karaf.main.Main is already running."
+      exit 0
+  fi
+  # Log type
+  LOG_TYPE=${LOG_TYPE:-FILE}
+  if [ "$LOG_TYPE" = "CONSOLE" ]; then
+      cp -f ${ONOS_HOME}/apache-karaf-$KARAF_VERSION/etc/org.ops4j.pax.logging.console.cfg ${ONOS_HOME}/apache-karaf-$KARAF_VERSION/etc/org.ops4j.pax.logging.cfg
+      echo "using log type:CONSOLE"
+  else
+      cp -f ${ONOS_HOME}/apache-karaf-$KARAF_VERSION/etc/org.ops4j.pax.logging.file.cfg ${ONOS_HOME}/apache-karaf-$KARAF_VERSION/etc/org.ops4j.pax.logging.cfg
+      echo "using log type:FILE"
+  fi
+  # 2024-01-08 add follow commands, rm old run data,  since 2.2.1 version
+  echo "remove karaf runtime data"
+  rm ${ONOS_HOME}/apache-karaf-$KARAF_VERSION/data -Rf
+  rm ${ONOS_HOME}/apache-karaf-$KARAF_VERSION/instances -Rf
+  rm ${ONOS_HOME}/apache-karaf-$KARAF_VERSION/lock -Rf
+  rm ${ONOS_HOME}/apache-karaf-$KARAF_VERSION/karaf.pid -Rf
+elif [ "$FIRST_ARG" = "restart" ]; then
+  # Call the script with 'stop' and 'start' arguments
+  $0 stop
+  exec $0 start
+fi
+
+exec ${ONOS_HOME}/apache-karaf-$KARAF_VERSION/bin/karaf $KARAF_ARGS

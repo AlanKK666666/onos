@@ -1,0 +1,17 @@
+<network>
+  <name>default</name>
+  <uuid>1a5057a3-a1e9-420b-8d68-a37696dfb1f1</uuid>
+  <forward mode='nat'>
+    <nat>
+      <port start='1024' end='65535'/>
+    </nat>
+  </forward>
+  <bridge name='virbr0' stp='on' delay='0'/>
+  <mac address='52:54:00:dd:c2:33'/>
+  <ip address='192.168.122.1' netmask='255.255.255.0'>
+    <dhcp>
+      <range start='192.168.122.2' end='192.168.122.254'/>
+      <host mac='52:54:00:15:81:11' name='vm1' ip='192.168.122.11'/>
+    </dhcp>
+  </ip>
+</network>

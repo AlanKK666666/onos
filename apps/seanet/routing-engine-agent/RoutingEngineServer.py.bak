@@ -1,0 +1,76 @@
+#coding=utf-8
+from BaseHTTPServer import BaseHTTPRequestHandler
+import cgi
+import os
+import shutil
+import difflib
+#import netifaces
+
+class   PostHandler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        form = cgi.FieldStorage(
+            fp=self.rfile,
+            headers=self.headers,
+            environ={'REQUEST_METHOD':'POST',
+            'CONTENT_TYPE':self.headers['Content-Type'],
+            }
+        )
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write('Client: %sn ' % str(self.client_address) )
+        self.wfile.write('User-agent: %sn' % str(self.headers['user-agent']))
+        self.wfile.write('Path: %sn'%self.path)
+        self.wfile.write('Form data:n')
+        for field in form.keys():
+            field_item = form[field]
+            filename = field_item.filename
+            filevalue  = field_item.value
+            filesize = len(filevalue)
+
+            with open(filename.decode('utf-8'),'wb') as f:
+                f.write(filevalue)
+
+            if filename == 'daemons':
+                for line in open(filename):
+                    line = line.strip()
+                    name, status = line.split("=")
+                    os.system('killall ' + name)
+                    if name == 'zebra':
+                        for num in range(1, 8):
+                            os.system('ip addr flush eth' + str(num))
+                            os.system('ip link set eth' + str(num) + ' down')
+                            os.system('ip link set eth' + str(num) + ' up')
+
+                    #for interface in netifaces.interfaces():
+                        #print(interface)
+
+                    if status == 'yes':
+                        if name == 'zebra':
+                            os.system('/usr/lib/frr/' + name + ' -d -M fpm')
+                        else:
+                            os.system('/usr/lib/frr/' + name + ' -d')
+            elif filename == 'mac.conf':
+                for line in open(filename):
+                    line = line.strip()
+                    name, address = line.split("=")
+                    os.system('ip link set ' + name + ' address ' + address)
+                    #os.system('ifconfig ' + name + ' down')
+                    #os.system('ifconfig ' + name + " hw ether " + address)
+                    #os.system('ifconfig ' + name + ' up')
+            else:
+                name, suffix = filename.split(".")
+                #print(name)
+                #print(suffix)
+                if suffix == 'conf':
+                    shutil.copy(filename, '/etc/frr/' + filename)
+            
+        return
+
+def StartServer():
+        from BaseHTTPServer import HTTPServer
+        sever = HTTPServer(("",8081),PostHandler)
+        sever.serve_forever()
+        
+    
+if __name__=='__main__':
+        StartServer()

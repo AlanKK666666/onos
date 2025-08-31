@@ -1,0 +1,235 @@
+package nnnmc.seanet.controller.iproute.processor.icmp;
+
+import com.google.common.collect.Sets;
+import nnnmc.seanet.common.bean.PPPoES;
+import nnnmc.seanet.controller.iproute.IpRouteBaseTest;
+import nnnmc.seanet.controller.iproute.adapter.PacketContextAdapter;
+import nnnmc.seanet.controller.iproute.processor.PktInPacketContext;
+import nnnmc.seanet.controller.iproute.service.PingService;
+import org.easymock.EasyMock;
+import org.easymock.EasyMockRunner;
+import org.easymock.Mock;
+import org.easymock.MockType;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.onlab.packet.Ethernet;
+import org.onlab.packet.ICMP;
+import org.onlab.packet.ICMPEcho;
+import org.onlab.packet.IPv4;
+import org.onlab.packet.IpAddress;
+import org.onlab.packet.MacAddress;
+import org.onosproject.net.DeviceId;
+import org.onosproject.net.flow.TrafficTreatment;
+import org.onosproject.net.intf.Interface;
+import org.onosproject.net.intf.InterfaceService;
+import org.onosproject.net.packet.DefaultInboundPacket;
+import org.onosproject.net.packet.DefaultOutboundPacket;
+import org.onosproject.net.packet.DefaultPacketContext;
+import org.onosproject.net.packet.PacketService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.nio.ByteBuffer;
+import java.util.HashSet;
+
+/**
+ * @author puhaiyang
+ * @since 2024/3/11 20:16
+ */
+@RunWith(EasyMockRunner.class)
+public class IcmpPppoeV4ProcessorTest extends IpRouteBaseTest {
+    private Logger logger;
+
+    private IcmpPppoeV4Handler icmpPppoeV4Handler;
+    @Mock(type = MockType.NICE)
+    protected PacketService packetService;
+    @Mock(type = MockType.NICE)
+    protected InterfaceService interfaceService;
+    @Mock(type = MockType.NICE)
+    protected PingService pingService;
+
+    @Before
+    public void setUp() throws Exception {
+        logger = LoggerFactory.getLogger(IcmpPppoeV4ProcessorTest.class);
+        icmpPppoeV4Handler = new IcmpPppoeV4Handler(interfaceService, packetService, pingService);
+    }
+
+    @Test
+    public void emptyTest() {
+        // Similar setup as the previous test, but testing another method
+
+    }
+
+    @Test
+    public void testHandlePacket1() {
+        DeviceId deviceId = DeviceId.deviceId("pof:0000000000000001");
+
+        final Ethernet eth = new Ethernet()
+                .setDestinationMACAddress(MacAddress.BROADCAST)
+                .setSourceMACAddress(MacAddress.BROADCAST);
+        final ByteBuffer byteBuffer = ByteBuffer.wrap(eth.serialize());
+        final DefaultInboundPacket inPacket =
+                new DefaultInboundPacket(connectPointNoOF(deviceId.toString(), 1),
+                        eth,
+                        byteBuffer);
+        final TrafficTreatment treatment = new IpRouteBaseTest.MockTreatment();
+        final DefaultOutboundPacket outPacket =
+                new DefaultOutboundPacket(deviceId,
+                        treatment,
+                        byteBuffer);
+
+        final DefaultPacketContext context1 =
+                new PacketContextAdapter(123L, inPacket, outPacket, true);
+
+        PktInPacketContext packetContext = PktInPacketContext.from(context1);
+        PPPoES ppPoES = new PPPoES(PPPoES.Protocol.Ipv4);
+        packetContext.setPppoes(ppPoES);
+        icmpPppoeV4Handler.handlePacket(packetContext);
+    }
+
+    @Test
+    public void testHandlePacket2() {
+        DeviceId deviceId = DeviceId.deviceId("pof:0000000000000001");
+
+        final Ethernet eth = new Ethernet()
+                .setDestinationMACAddress(MacAddress.BROADCAST)
+                .setSourceMACAddress(MacAddress.BROADCAST);
+        final ByteBuffer byteBuffer = ByteBuffer.wrap(eth.serialize());
+        final DefaultInboundPacket inPacket =
+                new DefaultInboundPacket(connectPointNoOF(deviceId.toString(), 1),
+                        eth,
+                        byteBuffer);
+        final TrafficTreatment treatment = new IpRouteBaseTest.MockTreatment();
+        final DefaultOutboundPacket outPacket =
+                new DefaultOutboundPacket(deviceId,
+                        treatment,
+                        byteBuffer);
+
+        final DefaultPacketContext context1 =
+                new PacketContextAdapter(123L, inPacket, outPacket, true);
+
+        PktInPacketContext packetContext = PktInPacketContext.from(context1);
+        PPPoES ppPoES = new PPPoES(PPPoES.Protocol.Ipv4);
+        IPv4 iPv4 = new IPv4();
+        iPv4.setProtocol(IPv4.PROTOCOL_ICMP);
+        iPv4.setDestinationAddress(1);
+        iPv4.setSourceAddress(2);
+        ICMP icmp = new ICMP();
+        icmp.setIcmpType(ICMP.TYPE_ECHO_REPLY);
+        ICMPEcho icmpEcho = new ICMPEcho();
+        // 统一填写为0xffff
+        icmpEcho.setIdentifier((short) 0xffff);
+        icmpEcho.setSequenceNum(Integer.valueOf(1).shortValue());
+        icmp.setPayload(icmpEcho);
+
+        iPv4.setPayload(icmp);
+        ppPoES.setPayload(iPv4);
+        packetContext.setPppoes(ppPoES);
+        icmpPppoeV4Handler.handlePacket(packetContext);
+    }
+
+    @Test
+    public void testHandlePacket3() {
+        //reply fail
+        DeviceId deviceId = DeviceId.deviceId("pof:0000000000000001");
+
+        final Ethernet eth = new Ethernet()
+                .setDestinationMACAddress(MacAddress.BROADCAST)
+                .setSourceMACAddress(MacAddress.BROADCAST);
+        final ByteBuffer byteBuffer = ByteBuffer.wrap(eth.serialize());
+        final DefaultInboundPacket inPacket =
+                new DefaultInboundPacket(connectPointNoOF(deviceId.toString(), 1),
+                        eth,
+                        byteBuffer);
+        final TrafficTreatment treatment = new IpRouteBaseTest.MockTreatment();
+        final DefaultOutboundPacket outPacket =
+                new DefaultOutboundPacket(deviceId,
+                        treatment,
+                        byteBuffer);
+
+        final DefaultPacketContext context1 =
+                new PacketContextAdapter(123L, inPacket, outPacket, true);
+
+        PktInPacketContext packetContext = PktInPacketContext.from(context1);
+        PPPoES ppPoES = new PPPoES(PPPoES.Protocol.Ipv4);
+        IPv4 iPv4 = new IPv4();
+        iPv4.setProtocol(IPv4.PROTOCOL_ICMP);
+        iPv4.setDestinationAddress(1);
+        iPv4.setSourceAddress(2);
+        ICMP icmp = new ICMP();
+        icmp.setIcmpType(ICMP.TYPE_ECHO_REQUEST);
+        ICMPEcho icmpEcho = new ICMPEcho();
+        Interface anInterface = mockInterface();
+        // 统一填写为0xffff
+        icmpEcho.setIdentifier((short) 0xffff);
+        icmpEcho.setSequenceNum(Integer.valueOf(1).shortValue());
+        icmp.setPayload(icmpEcho);
+
+        iPv4.setPayload(icmp);
+        ppPoES.setPayload(iPv4);
+        packetContext.setPppoes(ppPoES);
+        packetContext.setIngressInterface(anInterface);
+
+        HashSet<Interface> intfs = Sets.newHashSet(anInterface);
+        EasyMock.expect(interfaceService.getInterfacesByIp(EasyMock.anyObject(IpAddress.class))).andReturn(intfs).anyTimes();
+        EasyMock.replay(interfaceService);
+
+        icmpPppoeV4Handler.handlePacket(packetContext);
+    }
+
+    @Test
+    public void testHandlePacket4() {
+        //reply success
+        DeviceId deviceId = DeviceId.deviceId("pof:000000000000000a");
+
+        final Ethernet eth = new Ethernet()
+                .setDestinationMACAddress(MacAddress.BROADCAST)
+                .setSourceMACAddress(MacAddress.BROADCAST)
+                .setEtherType(Ethernet.TYPE_IPV4);
+
+        IPv4 iPv4 = new IPv4();
+        iPv4.setProtocol(IPv4.PROTOCOL_ICMP);
+        iPv4.setDestinationAddress(1);
+        iPv4.setSourceAddress(2);
+        ICMP icmp = new ICMP();
+        icmp.setIcmpType(ICMP.TYPE_ECHO_REQUEST);
+        ICMPEcho icmpEcho = new ICMPEcho();
+        Interface anInterface = mockInterface();
+        // 统一填写为0xffff
+        icmpEcho.setIdentifier((short) 0xffff);
+        icmpEcho.setSequenceNum(Integer.valueOf(1).shortValue());
+        icmp.setPayload(icmpEcho);
+
+        iPv4.setPayload(icmp);
+
+        eth.setPayload(iPv4);
+
+        final ByteBuffer byteBuffer = ByteBuffer.wrap(eth.serialize());
+        final DefaultInboundPacket inPacket =
+                new DefaultInboundPacket(connectPointNoOF(deviceId.toString(), 1),
+                        eth,
+                        byteBuffer);
+        final TrafficTreatment treatment = new IpRouteBaseTest.MockTreatment();
+        final DefaultOutboundPacket outPacket =
+                new DefaultOutboundPacket(deviceId,
+                        treatment,
+                        byteBuffer);
+
+        final DefaultPacketContext context1 =
+                new PacketContextAdapter(123L, inPacket, outPacket, true);
+
+        PktInPacketContext packetContext = PktInPacketContext.from(context1);
+        PPPoES ppPoES = new PPPoES(PPPoES.Protocol.Ipv4);
+
+        ppPoES.setPayload(iPv4);
+        packetContext.setPppoes(ppPoES);
+        packetContext.setIngressInterface(anInterface);
+
+        HashSet<Interface> intfs = Sets.newHashSet(anInterface);
+        EasyMock.expect(interfaceService.getInterfacesByIp(EasyMock.anyObject(IpAddress.class))).andReturn(intfs).anyTimes();
+        EasyMock.replay(interfaceService);
+
+        icmpPppoeV4Handler.handlePacket(packetContext);
+    }
+}

@@ -1,0 +1,68 @@
+#! /bin/bash
+# -----------------------------------------------------------------------------
+# init.d script to run ovs
+#
+# -----------------------------------------------------------------------------
+### BEGIN INIT INFO
+# Provides:          ovs
+# Required-Start:    $network $remote_fs $syslog
+# Required-Stop:     $network $remote_fs $syslog
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+### END INIT INFO
+
+OVS_HOME=${OVS_HOME:-/usr/local}
+
+start () {
+    # Fix permissions and symlinks
+	$OVS_HOME/sbin/ovsdb-server --remote=punix:$OVS_HOME/var/run/openvswitch/db.sock \
+ --remote=db:Open_vSwitch,Open_vSwitch,manager_options \
+ --private-key=db:Open_vSwitch,SSL,private_key \
+ --certificate=db:Open_vSwitch,SSL,certificate \
+ --bootstrap-ca-cert=db:Open_vSwitch,SSL,ca_cert \
+ --pidfile --detach --log-file
+
+	$OVS_HOME/bin/ovs-vsctl --no-wait init	
+	$OVS_HOME/sbin/ovs-vswitchd --pidfile --detach --log-file
+	$OVS_HOME/bin/ovs-vsctl set-manager ptcp:6641
+}
+
+
+
+stop () {
+	kill -9 `cd $OVS_HOME/var/run/openvswitch && cat ovsdb-server.pid ovs-vswitchd.pid`
+}
+
+restart () {
+        stop
+        sleep 2  
+        start
+}
+
+status () {
+    # status returns 0 if running, 1 if not
+    ps -ef | grep ovs-vswitchd | grep -v grep    
+}
+
+case $1 in
+    start)
+        start
+        ;;
+    stop | force-stop)
+        stop
+        ;;
+    restart)
+        shift
+        restart "$@"
+        ;;
+    status)
+        status
+        exit $?
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|status}" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

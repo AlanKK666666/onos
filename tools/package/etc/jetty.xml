@@ -1,0 +1,224 @@
+<?xml version="1.0"?>
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one
+ or more contributor license agreements.  See the NOTICE file
+ distributed with this work for additional information
+ regarding copyright ownership.  The ASF licenses this file
+ to you under the Apache License, Version 2.0 (the
+ "License"); you may not use this file except in compliance
+ with the License.  You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing,
+ software distributed under the License is distributed on an
+ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ KIND, either express or implied.  See the License for the
+ specific language governing permissions and limitations
+ under the License.
+-->
+<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "http://www.eclipse.org/jetty/configure_9_0.dtd">
+
+<Configure id="Server" class="org.eclipse.jetty.server.Server">
+
+    <!-- =========================================================== -->
+    <!-- Set connectors -->
+    <!-- =========================================================== -->
+    <!-- One of each type! -->
+    <!-- =========================================================== -->
+    <Call name="insertHandler">
+        <Arg>
+            <New class="org.eclipse.jetty.rewrite.handler.RewriteHandler">
+                <Set name="rewriteRequestURI"><Property name="jetty.rewrite.rewriteRequestURI" deprecated="rewrite.rewriteRequestURI" default="false"/></Set>
+                <Set name="rewritePathInfo"><Property name="jetty.rewrite.rewritePathInfo" deprecated="rewrite.rewritePathInfo" default="false"/></Set>
+                <Set name="originalPathAttribute"><Property name="jetty.rewrite.originalPathAttribute" deprecated="rewrite.originalPathAttribute" default="requestedPath"/></Set>
+
+
+                <!-- Set DispatcherTypes  -->
+                <Set name="dispatcherTypes">
+                    <Array type="javax.servlet.DispatcherType">
+                        <Item><Call class="javax.servlet.DispatcherType" name="valueOf"><Arg>REQUEST</Arg></Call></Item>
+                        <Item><Call class="javax.servlet.DispatcherType" name="valueOf"><Arg>ASYNC</Arg></Call></Item>
+                    </Array>
+                </Set>
+
+                <Get id="Rewrite" name="ruleContainer"/>
+
+                <!-- see rewrite-compactpath.xml for example how to add a rule -->
+
+                <!-- Add security related headers for use with JOC Cockpit -->
+                <Call name="addRule">
+                    <Arg>
+                        <New id="header" class="org.eclipse.jetty.rewrite.handler.HeaderPatternRule">
+                            <Set name="pattern">*</Set>
+                            <Set name="name">X-XSS-Protection</Set>
+                            <Set name="value">1; mode=block</Set>
+                        </New>
+                    </Arg>
+                </Call>
+                <Call name="addRule">
+                    <Arg>
+                        <New id="header" class="org.eclipse.jetty.rewrite.handler.HeaderPatternRule">
+                            <Set name="pattern">*</Set>
+                            <Set name="name">X-Content-Type-Options</Set>
+                            <Set name="value">nosniff</Set>
+                        </New>
+                    </Arg>
+                </Call>
+                <Call name="addRule">
+                    <Arg>
+                        <New id="header" class="org.eclipse.jetty.rewrite.handler.HeaderPatternRule">
+                            <Set name="pattern">*</Set>
+                            <Set name="name">Content-Security-Policy</Set>
+                            <Set name="value">script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'</Set>
+                        </New>
+                    </Arg>
+                </Call>
+                <Call name="addRule">
+                    <Arg>
+                        <New id="header" class="org.eclipse.jetty.rewrite.handler.HeaderPatternRule">
+                            <Set name="pattern">*</Set>
+                            <Set name="name">X-Frame-Options</Set>
+                            <Set name="value">sameorigin</Set>
+                        </New>
+                    </Arg>
+                </Call>
+                <Call name="addRule">
+                    <Arg>
+                        <New id="header" class="org.eclipse.jetty.rewrite.handler.HeaderPatternRule">
+                            <Set name="pattern">*</Set>
+                            <Set name="name">Strict-Transport-Security</Set>
+                            <Set name="value">max-age=31536000;includeSubDomains</Set>
+                        </New>
+                    </Arg>
+                </Call>
+                <Call name="addRule">
+                    <Arg>
+                        <New id="header" class="org.eclipse.jetty.rewrite.handler.HeaderPatternRule">
+                            <Set name="pattern">*</Set>
+                            <Set name="name">Permissions-Policy</Set>
+                            <Set name="value">accelerometer=(none), ambient-light-sensor=(none), animations=(none), autoplay=(none), camera=(none), cookie=(none), document-stream-insertion=(none), domain=(none), encrypted-media=(none), fullscreen=(none), geolocation=(none), gyroscope=(none); image-compression=(none), legacy-image-formats=(none), magnetometer=(none), max-downscaling-image=(none), microphone=(none), midi=(none), payment=(none), picture-in-picture=(none), speaker=(none), sync-script=(none), sync-xhr=(none), unsized-media=(none), usb=(none), vertical-scroll=(none), vr=(none)</Set>
+                        </New>
+                    </Arg>
+                </Call>
+                <Call name="addRule">
+                    <Arg>
+                        <New id="header" class="org.eclipse.jetty.rewrite.handler.HeaderPatternRule">
+                            <Set name="pattern">*</Set>
+                            <Set name="name">Referrer-Policy</Set>
+                            <Set name="value">strict-origin-when-cross-origin</Set>
+                        </New>
+                    </Arg>
+                </Call>
+                <Call name="addRule">
+                    <Arg>
+                        <New id="header" class="org.eclipse.jetty.rewrite.handler.HeaderPatternRule">
+                            <Set name="pattern">*</Set>
+                            <Set name="name">X-Download-Options</Set>
+                            <Set name="value">noopen</Set>
+                        </New>
+                    </Arg>
+                </Call>
+                <Call name="addRule">
+                    <Arg>
+                        <New id="header" class="org.eclipse.jetty.rewrite.handler.HeaderPatternRule">
+                            <Set name="pattern">*</Set>
+                            <Set name="name">X-Permitted-Cross-Domain-Policies</Set>
+                            <Set name="value">value</Set>
+                        </New>
+                    </Arg>
+                </Call>
+            </New>
+        </Arg>
+    </Call>
+
+    <!-- Use this connector for many frequently idle connections and for
+        threadless continuations. -->
+    <New id="httpConfig" class="org.eclipse.jetty.server.HttpConfiguration">
+        <Set name="secureScheme">https</Set>
+        <Set name="securePort">
+            <Property name="jetty.secure.port" default="443" />
+        </Set>
+        <Set name="outputBufferSize">32768</Set>
+        <Set name="requestHeaderSize">8192</Set>
+        <Set name="responseHeaderSize">8192</Set>
+        <Set name="sendServerVersion">false</Set>
+        <Set name="sendDateHeader">false</Set>
+        <Set name="headerCacheSize">512</Set>
+    </New>
+
+    <!-- =========================================================== -->
+    <!-- Special server connectors -->
+    <!-- =========================================================== -->
+    <!-- This is a sample for alternative connectors, enable if needed -->
+    <!-- =========================================================== -->
+    <!--
+	<Call name="addConnector">
+		<Arg>
+			<New class="org.eclipse.jetty.server.ServerConnector">
+				<Arg name="server">
+					<Ref refid="Server" />
+				</Arg>
+				<Arg name="factories">
+					<Array type="org.eclipse.jetty.server.ConnectionFactory">
+						<Item>
+							<New class="org.eclipse.jetty.server.HttpConnectionFactory">
+								<Arg name="config">
+									<Ref refid="httpConfig" />
+								</Arg>
+							</New>
+						</Item>
+					</Array>
+				</Arg>
+				<Set name="host">
+					<Property name="jetty.host" default="localhost" />
+				</Set>
+				<Set name="port">
+					<Property name="jetty.port" default="8282" />
+				</Set>
+				<Set name="idleTimeout">
+					<Property name="http.timeout" default="30000" />
+				</Set>
+				<Set name="name">jettyConn1</Set>
+			</New>
+		</Arg>
+	</Call>
+ 	-->
+
+    <!-- =========================================================== -->
+    <!-- Configure Authentication Realms -->
+    <!-- Realms may be configured for the entire server here, or -->
+    <!-- they can be configured for a specific web app in a context -->
+    <!-- configuration (see $(jetty.home)/contexts/test.xml for an -->
+    <!-- example). -->
+    <!-- =========================================================== -->
+    <Call name="addBean">
+        <Arg>
+            <New class="org.eclipse.jetty.jaas.JAASLoginService">
+                <Set name="name">karaf</Set>
+                <Set name="loginModuleName">karaf</Set>
+                <Set name="roleClassNames">
+                    <Array type="java.lang.String">
+                        <Item>org.apache.karaf.jaas.boot.principal.RolePrincipal
+                        </Item>
+                    </Array>
+                </Set>
+            </New>
+        </Arg>
+    </Call>
+    <Call name="addBean">
+        <Arg>
+            <New class="org.eclipse.jetty.jaas.JAASLoginService">
+                <Set name="name">default</Set>
+                <Set name="loginModuleName">karaf</Set>
+                <Set name="roleClassNames">
+                    <Array type="java.lang.String">
+                        <Item>org.apache.karaf.jaas.boot.principal.RolePrincipal
+                        </Item>
+                    </Array>
+                </Set>
+            </New>
+        </Arg>
+    </Call>
+
+</Configure>

@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.onosproject</groupId>
+		<artifactId>onos-apps-seanet</artifactId>
+		<version>2.3.0</version>
+	</parent>
+
+	<artifactId>onos-apps-seanet-testlistener</artifactId>
+	<description>Test Listener Application</description>
+
+
+	<properties>
+		<onos.app.name>org.onosproject.testlistener</onos.app.name>
+		<onos.app.title>Test Listener</onos.app.title>
+		<onos.app.category>Traffic Steering</onos.app.category>
+		<onos.app.url>http://onosproject.org</onos.app.url>
+		<onos.app.description>Test Listener Application</onos.app.description>
+	</properties>
+
+
+</project>

@@ -1,0 +1,15 @@
+[Unit]
+Description=FPMServer
+After=network-online.target
+After=local-fs.target
+
+[Service]
+Type=forking
+ExecStart=/etc/init.d/FPMServer start
+ExecStop=/etc/init.d/FPMServer stop
+Restart=always
+StandardOutput=​null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

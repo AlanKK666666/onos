@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hca
+  labels:
+    name: hca
+  namespace: default
+spec:
+  containers:
+  - name: hca
+    image: 192.168.9.189:5001/onos_dev2/hca
+    imagePullPolicy: IfNotPresent
+    env:
+    - name: CTLP
+      value: "6645"
+    - name: CTLIP
+      value: core-ctl.default.svc.cluster.local
+    - name: CLUP
+      value: "6643"
+    - name: CLUIP
+      value: "192.168.186.13"
+    - name: CFG
+      value: core-cfg.default.svc.cluster.local
+  restartPolicy: Always

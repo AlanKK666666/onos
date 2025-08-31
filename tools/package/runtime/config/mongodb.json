@@ -1,0 +1,4 @@
+{
+  "uri":"mongodb://user:password@127.0.0.1:30001,127.0.0.1:30002,127.0.0.1:30003/?replicaSet=seanetReplset",
+  "dbname":"onos"
+}

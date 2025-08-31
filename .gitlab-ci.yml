@@ -1,0 +1,41 @@
+stages:          # List of stages for jobs, and their order of execution
+  - lint
+  - mrWithLintReviewDog
+
+variables:
+  POST_URL: "http://192.168.150.91:8000/api/v1/code-stat"
+  VARIABLES1_FILE: ./variables1.txt
+  VARIABLES2_FILE: ./variables2.txt
+  LintTotal_VARIABLE: 0
+  CodeLineTotal_VARIABLE: 0
+  CodeDuplicatedRate_VARIABLE: 0
+  CodeDuplicatedTotal_VARIABLE: 0
+  apps: "highRel,ip-route,multicast,idp,stealth,overlay,init,multipath"  # apps package name
+
+lint-test-job:   # This job also runs in the test stage.
+  stage: lint    # It can run at the same time as unit-test-job (in parallel).
+  script:
+    - echo "Linting code... This will take about same seconds."
+    - /home/devops/tools/pmd-bin-7.4.0/bin/pmd check -f text -R /home/devops/codestat/go-admin/java-pmd/quickstart.xml -d apps/seanet/*/src/main/java --ignore-list /home/devops/codestat/go-admin/java-pmd/controller-ignore.txt > public/lint-result.txt || true
+    - cp public/lint-result.txt /data/nginx/html/controller/lint-result.txt
+    - echo "http://192.168.150.91/controller/lint-result.txt"
+  allow_failure: true
+
+review-lint:
+  stage: mrWithLintReviewDog
+  script:
+    - echo "$CI_MERGE_REQUEST_ID"
+    - echo "$CI_MERGE_REQUEST_EVENT_TYPE"
+    - export REVIEWDOG_GITLAB_API_TOKEN="glpat-E96fJwhnxt7JgrPQLqPw"
+    - export GITLAB_API="http://192.168.186.18/api/v4"
+    - export CI_REPO_OWNER=controlplane
+    - export CI_REPO_NAME=centralcontroller/controller
+    - export REVIEWDOG_INSECURE_SKIP_VERIFY=true
+    - git fetch
+    - set +o pipefail
+    - check_dirs=$(find ./ -type d -path '*/src/main/java')
+    - /home/devops/tools/pmd-bin-7.4.0/bin/pmd check -f sarif -R /home/devops/codestat/go-admin/java-pmd/quickstart.xml --dir $check_dirs --ignore-list /home/devops/codestat/go-admin/java-pmd/controller-ignore.txt > javalint-report.out || true
+    - reviewdog -f sarif -diff="git diff HEAD~ HEAD" -reporter=gitlab-mr-discussion < javalint-report.out
+  only:
+    # 当前 job 只在执行 MR 时才执行
+    - merge_requests

@@ -1,0 +1,6 @@
+<network>
+  <name>bridge</name>
+  <uuid>1298af3b-ec30-4fd1-80c7-c5d144196c15</uuid>
+  <forward mode='bridge'/>
+  <bridge name='ovsbr0'/>
+</network>

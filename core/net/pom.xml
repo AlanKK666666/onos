@@ -1,0 +1,244 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.onosproject</groupId>
+		<artifactId>onos-apps-seanet</artifactId>
+		<version>2.7.0</version>
+	</parent>
+
+	<artifactId>onos-apps-seanet-platform</artifactId>
+	<description>Platform</description>
+
+	<properties>
+		<onos.app.name>org.onosproject.net</onos.app.name>
+		<onos.app.title>SEANET Platform Net</onos.app.title>
+		<onos.app.category>Traffic Steering</onos.app.category>
+		<onos.app.url>http://onosproject.org</onos.app.url>
+		<onos.app.description>SEANET Platform Net</onos.app.description>
+
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<maven.compiler.encoding>UTF-8</maven.compiler.encoding>
+		<java.version>11</java.version>
+		<maven.compiler.source>11</maven.compiler.source>
+		<maven.compiler.target>11</maven.compiler.target>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>ch.qos.logback</groupId>
+			<artifactId>logback-classic</artifactId>
+			<version>1.2.9</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.karaf.shell</groupId>
+			<artifactId>org.apache.karaf.shell.core</artifactId>
+			<version>4.2.6</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.onosproject</groupId>
+			<artifactId>onos-apps-seanet-api</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.onosproject</groupId>
+			<artifactId>onlab-rest</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.onosproject</groupId>
+			<artifactId>onos-app-common-util</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.onosproject</groupId>
+			<artifactId>onos-core-dist</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.onosproject</groupId>
+			<artifactId>onos-core-primitives</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.onosproject</groupId>
+			<artifactId>seanet-utils</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<version>2.10.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>javax.ws.rs</groupId>
+			<artifactId>javax.ws.rs-api</artifactId>
+			<version>2.1</version>
+		</dependency>
+
+		<dependency>
+			<groupId>javax.servlet</groupId>
+			<artifactId>servlet-api</artifactId>
+			<version>2.5</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.mongodb</groupId>
+			<artifactId>mongodb-driver-core</artifactId>
+			<version>4.9.1</version>
+		</dependency>
+		<dependency>
+			<groupId>org.mongodb</groupId>
+			<artifactId>mongodb-driver-sync</artifactId>
+			<version>4.9.1</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.github.ben-manes.caffeine</groupId>
+			<artifactId>caffeine</artifactId>
+			<version>3.1.6</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.thoughtworks.qdox</groupId>
+			<artifactId>qdox</artifactId>
+			<version>2.1.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<version>4.13</version>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.easymock</groupId>
+			<artifactId>easymock</artifactId>
+			<version>4.2</version>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>com.github.stefanbirkner</groupId>
+			<artifactId>system-rules</artifactId>
+			<version>1.19.0</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>de.flapdoodle.embed</groupId>
+			<artifactId>de.flapdoodle.embed.mongo</artifactId>
+			<version>4.12.2</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.quartz-scheduler</groupId>
+			<artifactId>quartz</artifactId>
+			<version>2.3.2</version>
+		</dependency>
+		<dependency>
+			<groupId>org.quartz-scheduler</groupId>
+			<artifactId>quartz-jobs</artifactId>
+			<version>2.3.2</version>
+		</dependency>
+		<dependency>
+			<groupId>org.ow2.asm</groupId>
+			<artifactId>asm</artifactId>
+			<version>9.2</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.onosproject</groupId>
+			<artifactId>onos-core-net</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.roaringbitmap</groupId>
+			<artifactId>RoaringBitmap</artifactId>
+			<version>1.0.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.osgi</groupId>
+			<artifactId>org.osgi.service.cm</artifactId>
+			<version>1.6.0</version>
+		</dependency>
+		<dependency>
+		    <groupId>org.osgi</groupId>
+		    <artifactId>org.osgi.service.component</artifactId>
+		    <version>1.4.0</version>
+		    <scope>provided</scope>
+		</dependency>
+		<dependency>
+		    <groupId>org.osgi</groupId>
+		    <artifactId>org.osgi.service.component.annotations</artifactId>
+		    <version>1.4.0</version>
+		    <scope>provided</scope>
+		</dependency>
+
+	</dependencies>
+
+	<build>
+	    <plugins>
+	        <plugin>
+	            <groupId>org.apache.maven.plugins</groupId>
+	            <artifactId>maven-compiler-plugin</artifactId>
+	            <version>3.8.1</version>
+	            <configuration>
+	                <source>11</source>
+	                <target>11</target>
+	                <includes>
+	                    <include>**/org/onosproject/net/flow/impl/*.java</include>
+	                    <include>**/org/onosproject/net/socket/impl/*.java</include>
+	                    <include>**/org/onosproject/task/impl/*.java</include>
+	                </includes>
+	            </configuration>
+               <executions>
+				        <execution>
+				            <id>default-testCompile</id>
+				            <phase>test-compile</phase>
+				            <goals>
+				                <goal>testCompile</goal>
+				            </goals>
+				            <configuration>
+				                <testIncludes>
+				                    <testInclude>**/org/onosproject/net/flow/impl/FlowRuleManagerTest.java</testInclude>
+				                    <testInclude>**/org/onosproject/net/flow/impl/FlowTableIndexServiceTest.java</testInclude>
+				                    <testInclude>**/org/onosproject/net/socket/impl/SocketManagerTest.java</testInclude>
+				                    <testInclude>**/org/onosproject/task/impl/TaskExecuteServiceTest.java</testInclude>
+				                </testIncludes>
+				            </configuration>
+			           </execution>
+		         </executions>
+	        </plugin>
+
+	        <plugin>
+	            <groupId>org.apache.maven.plugins</groupId>
+	            <artifactId>maven-surefire-plugin</artifactId>
+	            <version>3.2.5</version>
+	            <configuration>
+					<testFailureIgnore>true</testFailureIgnore>
+			        <includes>
+			            <include>**/org/onosproject/net/flow/impl/FlowRuleManagerTest.java</include>
+			            <include>**/org/onosproject/net/flow/impl/FlowTableIndexServiceTest.java</include>
+			            <include>**/org/onosproject/net/socket/impl/SocketManagerTest.java</include>
+			            <include>**/org/onosproject/task/impl/TaskExecuteServiceTest.java</include>
+			        </includes>
+	            </configuration>
+	        </plugin>
+	    </plugins>
+	</build>
+
+</project>

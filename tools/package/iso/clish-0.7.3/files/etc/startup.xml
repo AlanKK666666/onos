@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CLISH_MODULE> 	<!--=注释可去=-->
+	<OVERVIEW>
+    CONTEXT SENSITIVE HELP
+    [?] - Display context sensitive help. This is either a list of possible
+    command completions with summaries, or the full syntax of the
+    current command. A subsequent repeat of this key, when a command
+    has been resolved, will display a detailed reference.
+
+    AUTO-COMPLETION
+    The following keys both perform auto-completion for the current command line.
+    If the command prefix is not unique then the bell will ring and a subsequent
+    repeat of the key will display possible completions.
+
+    [enter] - Auto-completes, syntax-checks then executes a command. If there is
+    a syntax error then offending part of the command line will be
+    highlighted and explained.
+
+    [space] - Auto-completes, or if the command is already resolved inserts a space.
+
+    MOVEMENT KEYS
+    [CTRL-A] - Move to the start of the line
+    [CTRL-E] - Move to the end of the line.
+    [up]     - Move to the previous command line held in history.
+    [down]   - Move to the next command line held in history.
+    [left]   - Move the insertion point left one character.
+    [right]  - Move the insertion point right one character.
+
+    DELETION KEYS
+    [CTRL-C]    - Delete and abort the current line
+    [CTRL-D]    - Delete the character to the right on the insertion point.
+    [CTRL-K]    - Delete all the characters to the right of the insertion point.
+    [CTRL-U]    - Delete the whole line.
+    [backspace] - Delete the character to the left of the insertion point.
+  </OVERVIEW>
+ 	<!--=======================================================-->
+	<STARTUP view="root-view">
+		<DETAIL>
+      *************************************************
+      ||           command-line interface            ||
+      ||---------------------------------------------||
+      ||      WARNING: Authorised Access Only        ||
+      ||---------------------------------------------||
+      *************************************************
+      *name*            *command*                    *format*
+      reboot            reboot                       reboot
+      shutdown          shutdown                     shutdown
+      ifconfig          show interfaces              ifconfig
+      ipset             set interface ipaddr         ipset &lt;port&gt; &lt;ip&gt; &lt;netmask&gt; &lt;gateway&gt;
+      ipclear           clear interface ipaddr       ipclear &lt;port&gt;
+      route          	show routing information     route
+      ping              ping                         ping &lt;destination&gt;      
+      passwd            change hiliadmin's password  passwd &lt;oldpassword&gt; &lt;newpassword&gt; &lt;Newpassword&gt;
+      help              show documents               help
+      history           show history commands        history
+      exit              exit                         exit
+      ?                 ask for help                 ?
+
+      [Tab]       
+      [space]     
+      [Enter]     
+      [command]+?  
+    </DETAIL>
+		<ACTION>echo "Welcome `echo $USER`. It is `date`"</ACTION>
+	</STARTUP>
+ 	<!--=======================================================-->
+</CLISH_MODULE>

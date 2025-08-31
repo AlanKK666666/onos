@@ -1,0 +1,24 @@
+syntax = "proto3";
+package controller;
+
+option go_package = "controller";
+option java_multiple_files = true;
+option java_package = "io.grpc.ctl";
+option java_outer_classname = "CtlService";
+
+service CtlService {
+    rpc Subscribe (stream CtlReq) returns (stream CtlResp) {}
+    rpc Hello (CtlReq) returns (CtlResp) {}
+}
+
+message CtlReq {
+    uint64 seq = 1;
+    uint64 time = 2;
+    bytes msg = 3;
+}
+
+message CtlResp {
+    uint64 seq = 1;
+    uint64 time = 2;
+    bytes msg = 3;
+}
